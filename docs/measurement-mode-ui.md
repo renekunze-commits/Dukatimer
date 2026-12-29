@@ -1,5 +1,7 @@
 # Specification: Measurement Mode & Menu Interaction Logic (Step 5)
 
+> **Design concept.** This document describes the intended interaction. The firmware implements it only partially and differs in details (e.g. input mapping); `firmware/src/main.cpp` and `firmware/include/pins.h` are authoritative.
+
 ## 1. Background & Design Goal
 
 To keep the large-format darkroom device free of operating errors under safelight, the firmware follows two strict principles:
@@ -24,7 +26,7 @@ Entering deeper functional states requires holding **D-pad OK ($\ge 600\text{ ms
 ### Key advantages of this definition:
 * **No modality trap:** A short click *always* performs a confirming action and never unexpectedly changes the working level.
 * **Protection against operating errors:** Accidentally touching the D-pad while handling the negative carrier or the lens has no effect in either of the two main states.
-* **Special role of the probe button (`BTN_PROBE`):** The physical button on the easel probe (RJ45 pin 6) has no double assignment. With the lever in the focus position, it activates measurement mode immediately with a short click.
+* **Special role of the probe button (`BTN_PROBE`):** The physical button on the easel probe (GX12 jack, GPIO 8) has no double assignment. With the lever in the focus position, it activates measurement mode immediately with a short click.
 
 ---
 

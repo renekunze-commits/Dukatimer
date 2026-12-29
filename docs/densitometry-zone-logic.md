@@ -1,5 +1,7 @@
 # Summary of Findings: Densitometry, Zone Logic & Sensor Hardware Binding
 
+> **Design concept.** The operating sequence described here is only partially implemented and may differ from the firmware; `firmware/src/main.cpp` and `firmware/include/pins.h` are authoritative.
+
 This document summarizes the consolidated architecture decisions and physical findings regarding the easel probe, the photometric measurement sequence, zone placement and electrical signal transmission for the Dukatimer.
 
 ---

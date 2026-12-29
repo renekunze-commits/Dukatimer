@@ -15,7 +15,7 @@ Status: Draft / under active development
 
 **Power supply:** Regulated switching power supply $5\text{ V} / 20\text{ A}$ ($100\text{ W}$)
 
-**Document version:** 2.4 (Updated: event-based AS7341 dose integration \[$50\text{ ms}$\], large-format drift compensation & consolidated pin mapping)
+**Document version:** 2.4 (Updated: AS7341 dose integration \[$50\text{ ms}$\], large-format drift compensation & consolidated pin mapping)
 
 **Status:** Draft (reference design under active development)
 
@@ -29,17 +29,17 @@ The Dukatimer is a low-level, photochemically precise controller for black-and-w
 
 ### 1.1 Guiding Principles of Architecture & Operation (Anti-Overengineering)
 
-1. **A single controller PCB:** No cut traces, no add-on boards. All functions (including the 5-way D-pad and the probe button) use the terminals and connectors of the controller PCB.
+1. **A single controller PCB:** No cut traces, no add-on boards. All functions (including the front keypad and the probe button) use the terminals and connectors of the controller PCB.
 
 2. **No mode traps on the rotary encoders:** The two rotary encoders are used exclusively for continuous parameters (Encoder 1: time / f-stop; Encoder 2: grade).
 
-3. **The 5-way D-pad as discrete command center:** Confirm, profile switching, multi-point averaging, setup and the standalone Stouffer calibration are all handled via the D-pad buttons.
+3. **The front keypad (D-pad + dedicated keys) as discrete command center:** Confirm, profile switching, multi-point averaging, setup and the standalone Stouffer calibration are all handled via the D-pad buttons.
 
 4. **Monolithic single-core/dual-core guideline:** A single ESP32-S3 controls the entire system deterministically, without multi-MCU bus wars, IPC protocols or external auxiliary controllers.
 
 5. **Deterministic simultaneous exposure:** The green and blue channels run at the same time with fixed PWM values from paper tables. The light spectrum remains constant over the entire exposure duration; neutral dodging is possible without restriction.
 
-6. **Closed loop without false precision (Closed-Loop Path B):** The AS7341 operates as an event-based dose accumulator with a native integration time of $50\text{ ms}$. It reliably compensates thermal drift during long exposures (up to $50\text{ s}$ in large format).
+6. **Closed loop without false precision (Closed-Loop Path B):** The AS7341 operates as a dose accumulator with a native integration time of $50\text{ ms}$. It reliably compensates thermal drift during long exposures (up to $50\text{ s}$ in large format).
 
 ## 2. Hardware Architecture & Components
 
@@ -49,8 +49,8 @@ The Dukatimer is a low-level, photochemically precise controller for black-and-w
                          +----+------------+------------+----+
                               |            |            |
          I2C bus 1 (head/mix) |            | NeoPixel   |     I2C bus 0 (front/external)
-       400 kHz fast mode      |            | GPIO 38    |     100 kHz standard mode
-       GPIO 17 (SDA), 18 (SCL)|            |            |     GPIO 8 (SDA), 9 (SCL)
+       400 kHz fast mode      |            | GPIO 47    |     100 kHz standard mode
+       GPIO 17 (SDA), 18 (SCL)|            |            |     GPIO 15 (SDA), 16 (SCL)
            +------------------+            |            +-------------------+
            |                               |                                |
 +----------v---------+           +---------v--------+           +-----------v--------+
@@ -59,7 +59,7 @@ The Dukatimer is a low-level, photochemically precise controller for black-and-w
 | (failsafe monitor &|           | Alu heatsink     |           +-----------+--------+
 | dose integrator)   |           +------------------+                       |
 +--------------------+                                          +-----------v--------+
-                                                                | RJ45 front jack    |
+                                                                | GX12 front jack    |
                                                                 | -> TSL2591 probe   |
                                                                 +--------------------+
 
@@ -69,16 +69,17 @@ The Dukatimer is a low-level, photochemically precise controller for black-and-w
 
 | Assembly | Model / Specification | Rationale & Sizing | 
 | ----- | ----- | ----- | 
-| **Microcontroller** | ESP32-S3-WROOM-1 | Integrated hardware pulse counters (`PCNT`) for jitter-free encoder capture. Two separate hardware I2C controllers. | 
-| **Chamber sensor** | ams-OSRAM AS7341-V1 (or TSL2561) | On I2C bus 1 (address `0x39`). Separates blue ($480\text{ nm}$, F3) and green ($515\text{ nm}$, F4) without crosstalk. Desolder the white SMD LED before installation. | 
-| **Easel probe** | Adafruit TSL2591 breakout in a measuring probe | On I2C bus 0 (address `0x29`). Dynamic range of $600{,}000{,}000:1$ for dense shadow areas. Connected via a shielded RJ45 front jack. | 
-| **Light source** | $15 \times 15\text{ cm}$ WS2812B matrix (256 LEDs) | On pin 38. Signal level shifting from $3.3\text{ V} \rightarrow 5.0\text{ V}$ via 74HCT125. Mounted full-surface on a $3\text{-mm}$ aluminium plate. | 
+| **Microcontroller** | ESP32-S3 DevKitC-1 (N16R8) | Two separate hardware I2C controllers. Encoders are read via GPIO change interrupts (no PCNT). | 
+| **Chamber sensor** | ams-OSRAM AS7341-V1 | On I2C bus 1 (address `0x39`), polled (no interrupt pin). Separates blue ($480\text{ nm}$, F3) and green ($515\text{ nm}$, F4) without crosstalk. Desolder the white SMD LED before installation. | 
+| **Easel probe** | Adafruit TSL2591 breakout in a measuring probe | On I2C bus 0 (address `0x29`). Dynamic range of $600{,}000{,}000:1$ for dense shadow areas. Connected via a GX12 front jack, which also carries the probe button. | 
+| **Light source** | $15 \times 15\text{ cm}$ WS2812B matrix (256 LEDs) | On GPIO 47. Signal level shifting from $3.3\text{ V} \rightarrow 5.0\text{ V}$ via 74AHCT125. Mounted full-surface on a $3\text{-mm}$ aluminium plate. | 
 | **Display** | Surenoo 2004A1-VAR-IIC (20×4 characters) | On I2C bus 0 (address `0x27`). VA black negative with **red LED backlight**. Deep-black mask prevents stray light in the darkroom. | 
-| **Rotary controls** | 2× incremental rotary encoders (PEC11R) | Encoder 1 (time / f-stop) on pins 5, 4, 42. Encoder 2 (grade) on pins 6, 7, 41. | 
-| **Directional control** | 1× 5-way button cap (B3F-4055) | Connected to GPIO 15, 16, 39, 40, 47. | 
-| **Toggle switches** | Mechanical switches (front/lid) | Focus light (pin 14), safelight override (pin 21), room light (pin 13). | 
-| **Relay / safelight** | Solid-state relay (active-low) | Pin 12 switches the darkroom red light / room light. | 
-| **Piezo buzzer** | PWM buzzer | Pin 45 (acoustic signal / metronome). | 
+| **Rotary controls** | 2× incremental rotary encoders | Encoder 1 (time / f-stop) on GPIO 4/5, encoder 2 (grade) on GPIO 6/7. Encoder push buttons are not connected. | 
+| **Front keypad** | 3×3 push-button keypad + separate start button | Up/down/left/right/OK plus dedicated F-stop, Clear, Back and Zero-EV keys; start on GPIO 48 (see table below). | 
+| **Toggle switches** | Mechanical switches (head / room) | Head switch: focus white (GPIO 9) / electronic red (GPIO 10). Room switch: white room light (GPIO 12) / red safelight (GPIO 11). | 
+| **Relay / safelight** | Solid-state relay (active-low) | GPIO 14 switches the darkroom red safelight. | 
+| **Piezo buzzer** | PWM buzzer | GPIO 21 (acoustic signal / metronome). | 
+| **External inputs** | Foot switch (J3), probe button (GX12) | GPIO 13 and GPIO 8. | 
 
 ### 2.2 Power Budget & Ergonomic Dimming
 
@@ -86,7 +87,7 @@ The Dukatimer is a low-level, photochemically precise controller for black-and-w
 
 * **Ergonomic focus dimming (purely a visual comfort feature):**
 
-  * White light in the `FOCUS` state is throttled in software by default to approx. $40\text{ to }50\,\%$ **PWM** (freely adjustable in the setup menu via the D-pad).
+  * White light in the `FOCUS` state is throttled in software by default to $40\,\%$ **PWM** (adjustable from $20$ to $80\,\%$ in the setup menu).
 
   * **Rationale:** This serves **purely to protect the eyes and prevent glare**: undimmed LED light ($15.4\text{ A}$) is extremely dazzling on the easel and lastingly destroys the operator's dark adaptation. At $40\,\%$ dimming, the grain in the focus finder (e.g. Peak or Paterson) remains pin-sharp and glare-free.
 
@@ -96,45 +97,53 @@ The Dukatimer is a low-level, photochemically precise controller for black-and-w
 
 ## 3. I2C Bus Topology & GPIO Table
 
-The ESP32-S3 uses both hardware I2C controllers independently of each other. The mapping matches the controller PCB and [`firmware/include/pins.h`](../firmware/include/pins.h).
+The ESP32-S3 uses both hardware I2C controllers independently of each other. The authoritative mapping is [`firmware/include/pins.h`](../firmware/include/pins.h); the net names refer to the KiCad schematic in [`hardware/kicad/`](../hardware/kicad/).
 
 ### 3.1 Bus Allocation
 
-* **I2C bus 0 (front & external):** `GPIO 8` (SDA), `GPIO 9` (SCL) $\rightarrow$ Surenoo 2004 VA LCD (`0x27`) and RJ45 front jack for the TSL2591 (`0x29`) ($100\text{ kHz}$).
+* **I2C bus 0 (front & external):** `GPIO 15` (SDA), `GPIO 16` (SCL) $\rightarrow$ Surenoo 2004 VA LCD (`0x27`) and the TSL2591 easel probe via the GX12 front jack (`0x29`) ($100\text{ kHz}$).
 
-* **I2C bus 1 (internal / mixing chamber):** `GPIO 17` (SDA), `GPIO 18` (SCL) $\rightarrow$ AS7341 or TSL2561 chamber sensor (`0x39`) ($400\text{ kHz}$).
+* **I2C bus 1 (internal / mixing chamber):** `GPIO 17` (SDA), `GPIO 18` (SCL) $\rightarrow$ AS7341 chamber sensor (`0x39`) ($400\text{ kHz}$, exclusive).
 
 ### 3.2 Complete GPIO Assignment Table
 
-| GPIO | PCB net label | Function | Electrical level / mode | 
+All buttons and switches switch to GND and use the internal pull-up (`INPUT_PULLUP`).
+
+| GPIO | Firmware constant | Function | Mode | 
 | ----- | ----- | ----- | ----- | 
-| **GPIO 1** | NEXTION_RX | *Free / reserve (UART0)* | Serial monitor / debug | 
-| **GPIO 2** | NEXTION_TX | *Free / reserve (UART0)* | Serial monitor / debug | 
-| **GPIO 3** | PIN_ENC_MODE_SW | **Probe button** (RJ45 pin 6) | Input, `INPUT_PULLUP` to GND | 
-| **GPIO 4** | PIN_ENC_SOFT_B | **Encoder 1 phase B** (time / f-stop) | Input, `PCNT_UNIT_0_CH1` | 
-| **GPIO 5** | PIN_ENC_SOFT_A | **Encoder 1 phase A** (time / f-stop) | Input, `PCNT_UNIT_0_CH0` | 
-| **GPIO 6** | PIN_ENC_HARD_A | **Encoder 2 phase A** (grade) | Input, `PCNT_UNIT_1_CH0` | 
-| **GPIO 7** | PIN_ENC_HARD_B | **Encoder 2 phase B** (grade) | Input, `PCNT_UNIT_1_CH1` | 
-| **GPIO 8** | I2C_SDA | **I2C bus 0 SDA** (display & probe) | 3.3 V (pull-up 4.7 kΩ) | 
-| **GPIO 9** | I2C_SCL | **I2C bus 0 SCL** (display & probe) | 3.3 V (pull-up 4.7 kΩ) | 
-| **GPIO 10** | PIN_ONEWIRE | *Free / reserve* | Internal pull-up | 
-| **GPIO 11** | PIN_BTN_START | **Start button / footswitch** (rear) | Input, `INPUT_PULLUP` to GND | 
-| **GPIO 12** | PIN_RELAY_ROOMLIGHT | **Safelight / room light relay** | Output (active-low) | 
-| **GPIO 13** | PIN_BTN_ROOM | **Room light toggle switch** | Input, switch to GND | 
-| **GPIO 14** | PIN_BTN_WHITE | **Focus toggle switch** (ergonomic dimming active) | Input, switch to GND | 
-| **GPIO 15** | PIN_ENC_GRADE_A | **D-pad up** (navigation / value +) | Input, `INPUT_PULLUP` to GND | 
-| **GPIO 16** | PIN_ENC_GRADE_B | **D-pad down** (navigation / value - / del) | Input, `INPUT_PULLUP` to GND | 
-| **GPIO 17** | PIN_I2C1_SDA | **I2C bus 1 SDA** (AS7341 chamber sensor) | 3.3 V (pull-up 4.7 kΩ) | 
-| **GPIO 18** | PIN_I2C1_SCL | **I2C bus 1 SCL** (AS7341 chamber sensor) | 3.3 V (pull-up 4.7 kΩ) | 
-| **GPIO 21** | PIN_BTN_RED | **Safelight override toggle switch** | Input, switch to GND | 
-| **GPIO 38** | PIN_NEOPIXEL | **WS2812 data line** (to 74HCT125) | Output (3.3 V $\rightarrow$ 5.0 V shifter) | 
-| **GPIO 39** | PIN_ENC_GRADE_SW | **D-pad center (OK)** (averaging / apply) | Input, `INPUT_PULLUP` to GND | 
-| **GPIO 40** | PIN_ENC_MODE_A | **D-pad left** (cursor left / previous point) | Input, `INPUT_PULLUP` to GND | 
-| **GPIO 41** | PIN_ENC_HARD_SW | **Encoder 2 push** (reset / default value) | Input, `INPUT_PULLUP` to GND | 
-| **GPIO 42** | PIN_ENC_SOFT_SW | **Encoder 1 push** ($1/3 \leftrightarrow 1/12\text{ EV}$) | Input, `INPUT_PULLUP` to GND | 
-| **GPIO 45** | PIN_BUZZER | **Piezo buzzer** (signal / metronome) | Output (LEDC PWM) | 
-| **GPIO 46** | PIN_TSL2561_INT | **AS7341 interrupt** (`INT` pin) | Input, hardware data-ready | 
-| **GPIO 47** | PIN_ENC_MODE_B | **D-pad right** (cursor right / next point) | Input, `INPUT_PULLUP` to GND | 
+| **GPIO 1** | `PIN_DPAD_LEFT` | Keypad **left** | Input | 
+| **GPIO 2** | `PIN_DPAD_RIGHT` | Keypad **right** | Input | 
+| **GPIO 4** | `PIN_ENC_TIME_A` | Encoder 1 phase A (time / f-stop) | Input, change interrupt | 
+| **GPIO 5** | `PIN_ENC_TIME_B` | Encoder 1 phase B (time / f-stop) | Input, change interrupt | 
+| **GPIO 6** | `PIN_ENC_GRADE_A` | Encoder 2 phase A (grade) | Input, change interrupt | 
+| **GPIO 7** | `PIN_ENC_GRADE_B` | Encoder 2 phase B (grade) | Input, change interrupt | 
+| **GPIO 8** | `PIN_BTN_PROBE` | Probe button (GX12 jack) | Input | 
+| **GPIO 9** | `PIN_SW_FOCUS` | Head switch up: focus white | Input | 
+| **GPIO 10** | `PIN_SW_SAFELIGHT` | Head switch down: electronic red | Input | 
+| **GPIO 11** | `PIN_SW_ROOM_RED` | Room switch: red safelight (via SSR) | Input | 
+| **GPIO 12** | `PIN_SW_ROOM_WHITE` | Room switch: white room light (switched directly) $\rightarrow$ exposure locked | Input | 
+| **GPIO 13** | `PIN_BTN_FOOT` | External foot switch (J3) | Input | 
+| **GPIO 14** | `PIN_RELAY_LIGHT` | SSR trigger, red safelight | Output, active-low (`RELAY_ON = LOW`) | 
+| **GPIO 15** | `PIN_I2C0_SDA` | I2C bus 0 SDA (display & probe) | Open drain, 3.3 V | 
+| **GPIO 16** | `PIN_I2C0_SCL` | I2C bus 0 SCL (display & probe) | Open drain, 3.3 V | 
+| **GPIO 17** | `PIN_I2C1_SDA` | I2C bus 1 SDA (AS7341) | Open drain, 3.3 V | 
+| **GPIO 18** | `PIN_I2C1_SCL` | I2C bus 1 SCL (AS7341) | Open drain, 3.3 V | 
+| **GPIO 21** | `PIN_BUZZER` | Piezo buzzer (signal / metronome) | Output, LEDC PWM | 
+| **GPIO 38** | `PIN_BTN_ZERO_EV` | Dedicated offset-zero key | Input | 
+| **GPIO 39** | `PIN_BTN_FSTOP` | Dedicated F-stop key | Input | 
+| **GPIO 40** | `PIN_BTN_CLEAR` | Dedicated Clear key | Input | 
+| **GPIO 41** | `PIN_BTN_BACK` | Dedicated Back key | Input | 
+| **GPIO 42** | `PIN_DPAD_OK` | Keypad **OK** (center) | Input | 
+| **GPIO 43** | `PIN_DPAD_UP` | Keypad **up** (shares UART0 TX) | Input | 
+| **GPIO 44** | `PIN_DPAD_DOWN` | Keypad **down** (shares UART0 RX) | Input | 
+| **GPIO 47** | `PIN_NEOPIXEL` | WS2812B data line (via 74AHCT125) | Output, 3.3 V $\rightarrow$ 5 V | 
+| **GPIO 48** | `PIN_BTN_START` | Separate front start button | Input | 
+
+Notes:
+
+* GPIO 26–37 are occupied by flash / octal PSRAM and are not used.
+* GPIO 43/44 are UART0 TX/RX, which the ROM bootloader uses for its log output. The firmware does not use UART0; `Serial` runs over USB-CDC.
+* GPIO 38/48 may be wired to the on-board RGB LED, depending on the DevKitC-1 revision; disconnect the LED if necessary.
 
 ## 4. Opto-Physical Measurement, Exposure & Calibration Logic
 
@@ -142,13 +151,13 @@ The ESP32-S3 uses both hardware I2C controllers independently of each other. The
 
 In addition to the classic two-point measurement, the system supports precise **multi-point averaging** in order to reliably average out grain offsets or inhomogeneous areas (e.g. cheeks in a portrait):
 
-1. Place the probe on the measuring spot $\rightarrow$ press the probe button (pin 3) $\rightarrow$ reading `M1` is stored.
+1. Place the probe on the measuring spot $\rightarrow$ press the probe button (GPIO 8) $\rightarrow$ reading `M1` is stored.
 
 2. Measure further points $\rightarrow$ `M2`, `M3` etc. are stored (up to 5 points each for highlights and shadows).
 
-3. **D-pad left/right (pins 40/47):** Step through the individual readings on the display. Outliers can be discarded with **D-pad down (pin 16, delete)**.
+3. **D-pad left/right (GPIO 1/2):** Step through the individual readings on the display. Outliers can be discarded with **D-pad down (GPIO 44, delete)**.
 
-4. **D-pad center (pin 39, OK):** Immediately calculates the geometric mean:
+4. **D-pad center (GPIO 42, OK):** Immediately calculates the geometric mean:
    
 
    $$
@@ -191,13 +200,13 @@ $$
 
 ```
 
-* **Encoder 1 (time, pins 5/4):** Shifts $[S]$ and $[L]$ synchronously to the left/right.
+* **Encoder 1 (time, GPIO 4/5):** Shifts $[S]$ and $[L]$ synchronously to the left/right.
 
-* **Encoder 1 click (pin 42):** Toggles the step size ($1/3 \leftrightarrow 1/12\text{ EV}$).
+* **F-stop key (GPIO 39), short press:** Cycles the step size (the firmware offers 1, 1/2, 1/3, 1/6 and 1/12 EV; default 1/6). Long press toggles between f-stop and seconds mode.
 
-* **Encoder 2 (grade, pins 6/7):** Expands or compresses the distance between $[S]$ and $[L]$.
+* **Encoder 2 (grade, GPIO 6/7):** Expands or compresses the distance between $[S]$ and $[L]$.
 
-* **D-pad up/down (pins 15/16):** Switches the stored paper profile on the main screen.
+* **D-pad up/down (GPIO 43/44):** Switches the stored paper profile on the main screen.
 
 ### 4.3 Paper Model with 12 Steps
 
@@ -233,9 +242,9 @@ struct PaperProfile {
 | **10** | **4.5** | 20 | 255 | Extremely hard | 
 | **11** | **5.0** | 0 | 255 | Hardest grade (pure blue, $465\text{ nm}$) | 
 
-### 4.4 Synchronous Simultaneous Exposure & Event-Based Dose Integration (Path B)
+### 4.4 Synchronous Simultaneous Exposure & Dose Integration (Path B)
 
-Instead of imprecise 10 ms polling, the system works with **event-based dose accumulation** ("photon accumulator"):
+Instead of time-only control, the system works with **dose accumulation** ("photon accumulator"):
 
 #### 1. The physical necessity in large format (50 s exposure):
 
@@ -258,7 +267,7 @@ Instead of imprecise 10 ms polling, the system works with **event-based dose acc
   \text{Dose}_{\text{Target}} = T_{\text{Target}} \times \left( c_{\text{Blue}} \cdot \text{PWM}_{\text{Blue}} + c_{\text{Green}} \cdot \text{PWM}_{\text{Green}} \right)
   $$
 
-* **Event-driven:** The ESP32 only queries the AS7341 when the hardware interrupt line (`GPIO 46`) falls or the `AVALID` status bit signals that a full 50 ms cycle has completed.
+* **Data-ready polling:** The firmware polls the AS7341 every few milliseconds and only accumulates a reading once the `AVALID` status bit signals that a full 50 ms cycle has completed. No interrupt pin is used.
 
 * Every $50\text{ ms}$, the spectral counts are added up:
   
@@ -271,6 +280,8 @@ Instead of imprecise 10 ms polling, the system works with **event-based dose acc
 
 * **Safety watchdog:** If the exposure runs more than $30\,\%$ beyond the calculated target time (e.g. defective sensor, broken cable or blinded mixing chamber), an emergency-stop interrupt (`STATE_FAULT`) is triggered.
 
+* **Implemented limits (firmware):** Closed-loop control is used only for exposures of at least $500\text{ ms}$ and only within a correction window of $80\text{ to }120\,\%$ of the nominal time. Without a valid head reference, on sensor saturation, timeout or loss, the exposure falls back to pure time control (`DoseControl.h`, `ExposureEngine.cpp`).
+
 ### 4.5 Standalone Paper Calibration via a 21-Step Stouffer Step Wedge (No PC)
 
 Each wedge step corresponds to $\Delta D = 0.15 \approx 0.5\text{ EV}$. Three test strips (grade 00, grade 2.0, grade 5.0) are exposed at a fixed reference time and dried (quick drying with a hair dryer in 1–2 minutes).
@@ -281,13 +292,13 @@ Each wedge step corresponds to $\Delta D = 0.15 \approx 0.5\text{ EV}$. Three te
 
 2. The display shows: `Grad 2.0 | S-Weiss: 14` (grade 2.0 | white step: 14).
 
-3. **D-pad up/down (pins 15/16):** Increment/decrement the step number read from the dried step wedge ($1 \dots 21$).
+3. **D-pad up/down (GPIO 43/44):** Increment/decrement the step number read from the dried step wedge ($1 \dots 21$).
 
-4. **D-pad right (pin 47):** Switch to `S-Schwarz: 07` (black step: 07).
+4. **D-pad right (GPIO 2):** Switch to `S-Schwarz: 07` (black step: 07).
 
 5. **D-pad up/down:** Set the black step.
 
-6. **D-pad center (pin 39, OK):** The controller calculates:
+6. **D-pad center (GPIO 42, OK):** The controller calculates:
    
 
    $$
@@ -312,14 +323,14 @@ The software runs deterministically as a lean monolith. Multithreading splits ac
                                     |
                                     v
      +----------------------> [ STATE_IDLE ] <----------------------+
-     |                        - Safelight ON (Pin 12)               |
+     |                        - Safelight ON (GPIO 14)              |
      |                        - Encoders (Pins 4,5,6,7) active      |
-     |                        - D-pad (Pins 15,16,39,40,47) active  |
-     |                        - Probe ready (Pin 3)                 |
+     |                        - Keypad active                       |
+     |                        - Probe ready (GPIO 8)                |
      |                        - 2004 display zone scale             |
      |                        +----------+----------+               |
      |                                   |                          |
-Focus Switch ON (Pin 14)       Start Key / Footswitch (Pin 11)   Focus Switch OFF
+Focus Switch ON (GPIO 9)  Start Key / Footswitch (GPIO 48/13) Focus Switch OFF
      |                                   |                          |
      v                                   v                          |
 [ STATE_FOCUS ]                 [ STATE_EXPOSE ]                    |
@@ -357,27 +368,27 @@ The chassis is the desktop enclosure with its detent bracket folded back by $180
 
   * *Top center:* 2004 VA red display (viewing window $76 \times 26\text{ mm}$).
 
-  * *Top right:* 2× toggle switches for focus (pin 14) and safelight override (pin 21).
+  * *Top right:* 2× toggle switches for focus white / electronic red (GPIO 9/10).
 
-  * *Middle left:* Encoder 1 (time / f-stop, pins 5/4/42) with a $30\text{-mm}$ aluminium knob.
+  * *Middle left:* Encoder 1 (time / f-stop, GPIO 4/5) with a $30\text{-mm}$ aluminium knob.
 
-  * *Middle right:* Encoder 2 (grade, pins 6/7/41) with a $30\text{-mm}$ aluminium knob.
+  * *Middle right:* Encoder 2 (grade, GPIO 6/7) with a $30\text{-mm}$ aluminium knob.
 
-  * *Bottom center:* 5-way D-pad (pins 15/16/39/40/47) for navigation, multi-point averaging and setup.
+  * *Bottom center:* 3×3 keypad (D-pad + F-stop/Clear/Back/Zero-EV keys) and separate start button for navigation, multi-point averaging and setup.
 
 * **Front side (sloping steeply downwards):**
 
-  * 1× RJ45 jack (shielded I2C line to the TSL2591 probe on pins 8/9 plus the probe button on pin 3). Routes the flexible cable ergonomically towards the front.
+  * 1× GX12 jack (I2C line to the TSL2591 probe on GPIO 15/16 plus the probe button on GPIO 8). Routes the flexible cable ergonomically towards the front.
 
 * **Rear side (vertical):**
 
   * High-current $5\text{V}$ power input for the $20\text{A}$ power supply (XT60 jack or screw terminal).
 
-  * GX16 4-pin flange socket (feed line to the matrix from pin 38).
+  * GX16 4-pin flange socket (feed line to the matrix from GPIO 47).
 
-  * 6.3 mm jack socket for the footswitch (on pin 11).
+  * 6.3 mm jack socket for the footswitch (on GPIO 13).
 
-  * IEC power socket (switched via the safelight relay, pin 12).
+  * IEC power socket (switched via the safelight SSR, GPIO 14).
 
 ### 6.2 CNC Machining of the Upper Enclosure Shell
 
@@ -393,7 +404,7 @@ The chassis is the desktop enclosure with its detent bracket folded back by $180
 | ----- | ----- | ----- | 
 | **SD card reader** | **Dropped** | Unnecessary GPIOs, media break to the office; NVS stores 6 numbers self-contained at the enlarger. | 
 | **Environmental sensors** | **Dropped** | BMP280/AHT20/DS18B20 omitted; room climate at the head has no measurable influence on the print. | 
-| **Wireless transmission** | **Dropped** | No ESP-NOW/Bluetooth; a shielded RJ45 cable rules out packet loss in the darkroom. | 
+| **Wireless transmission** | **Dropped** | No ESP-NOW/Bluetooth; a wired probe cable rules out packet loss in the darkroom. | 
 | **Touch GUI / LVGL** | **Dropped** | No graphics framebuffer; the 2004 VA display offers perfect blind operation and stray-light protection. | 
 | **Dual-MCU concepts** | **Dropped** | Teensy 4.1 and RP2040 omitted; 1× ESP32-S3 controls the system as a monolith. | 
 
@@ -411,15 +422,15 @@ The chassis is the desktop enclosure with its detent bracket folded back by $180
 
    * Set up a new PlatformIO project (`Dukatimer-Core`) with the pin mapping from section 3.
 
-   * Drivers for hardware PCNT (Encoders 1 & 2), D-pad debouncing and switches.
+   * Encoder drivers (GPIO change interrupts), keypad debouncing and switches.
 
    * I2C drivers for the AS7341 ($50\text{ ms}$ data-ready) and the 2004 LCD.
 
 3. **Milestone 3 (exposure engine & workflows):**
 
-   * Synchronous simultaneous exposure on pin 38 with the 12-step table.
+   * Synchronous simultaneous exposure on GPIO 47 with the 12-step table.
 
-   * Event-based AS7341 dose integration (Path B) with a $30\,\%$ safety watchdog.
+   * AS7341 dose integration (Path B) with a $30\,\%$ safety watchdog.
 
    * Multi-point averaging, f-stop arithmetic and zone scale rendering.
 
