@@ -1,0 +1,25 @@
+Dukatimer - license overview
+
+This repository contains firmware, hardware design files and documentation.
+Each part is licensed separately. The full license texts are in the
+respective directories:
+
+  firmware/   GNU General Public License v3.0 only (GPL-3.0-only)
+              see firmware/LICENSE
+              Includes the unit tests and test stubs in firmware/test/.
+
+  hardware/   CERN Open Hardware Licence Version 2 - Strongly Reciprocal
+              (CERN-OHL-S-2.0)
+              see hardware/LICENSE
+              Includes the KiCad project, the schematic/PCB PDFs and the
+              SKiDL netlist scripts in hardware/skidl/.
+
+  docs/       Creative Commons Attribution-ShareAlike 4.0 International
+              (CC-BY-SA-4.0)
+              see docs/LICENSE
+              Also applies to README.md in the repository root.
+
+Source location (CERN-OHL-S-2.0 section 4.1):
+https://github.com/renekunze-commits/Dukatimer
+
+Copyright (c) 2026 renekunze-commits

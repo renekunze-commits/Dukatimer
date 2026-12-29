@@ -47,8 +47,15 @@ The hardware design has not been safety-certified. Mains wiring should be handle
 
 ## License
 
-- Firmware ([`firmware/`](firmware)): [GPL-3.0-only](firmware/LICENSE)
-- Hardware ([`hardware/`](hardware)): [CERN-OHL-S-2.0](hardware/LICENSE)
-- Documentation ([`docs/`](docs)): CERN-OHL-S-2.0, as part of the hardware design
+This repository uses a different license for each part. Each directory contains its own license text; the root [`LICENSE`](LICENSE) summarizes the mapping.
 
-The hardware and design documentation are licensed under CERN-OHL-S-2.0. The source location is <https://github.com/renekunze-commits/Dukatimer>.
+| Path | License | Covers |
+| --- | --- | --- |
+| [`firmware/`](firmware) | [GPL-3.0-only](firmware/LICENSE) | Firmware source, PlatformIO configuration, unit tests and test stubs in [`firmware/test/`](firmware/test) |
+| [`hardware/`](hardware) | [CERN-OHL-S-2.0](hardware/LICENSE) | KiCad project, schematic/PCB PDFs and the SKiDL scripts in [`hardware/skidl/`](hardware/skidl) |
+| [`docs/`](docs) | [CC-BY-SA-4.0](docs/LICENSE) | Specification, concepts and workflow descriptions |
+| Root files (`README.md`, `.gitignore`) | [CC-BY-SA-4.0](docs/LICENSE) | Project description |
+
+The SKiDL scripts are Python source, but they are part of the hardware design (they describe the board netlist) and are licensed under CERN-OHL-S-2.0, not GPL-3.0.
+
+Source location for CERN-OHL-S-2.0: <https://github.com/renekunze-commits/Dukatimer>
