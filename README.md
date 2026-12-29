@@ -46,7 +46,7 @@ Key parameters (I2C addresses, timings, sensor settings) are in [`firmware/inclu
 
 Open [`dukaref.kicad_pro`](hardware/kicad/dukaref.kicad_pro) in KiCad 10. PDF previews: [schematic](hardware/schematic.pdf), [PCB copper and outline](hardware/pcb-layout.pdf). Use the KiCad files as the source for the PCB design; the [SKiDL files](hardware/skidl) are earlier references.
 
-The current PCB revision is isolation-milled, assembled and verified in basic operation. See [`hardware/README.md`](hardware/README.md#pcb-optimization-hardwarekicaddukaref) for the hardware review status and guidelines for PCB optimization PRs.
+The current PCB revision is isolation-milled and assembled; display and buttons are checked in basic operation. See [`hardware/README.md`](hardware/README.md#pcb-review-hardwarekicaddukaref) for the review status and contribution rules.
 
 See the [technical specification](docs/specification.md) for hardware and firmware design details. The specification and concept documents describe design intent; check the KiCad files and firmware for the implemented design.
 

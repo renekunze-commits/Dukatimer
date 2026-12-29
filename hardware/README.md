@@ -4,10 +4,10 @@ KiCad project: [`kicad/dukaref.kicad_pro`](kicad/dukaref.kicad_pro) (KiCad 10). 
 
 Licensed under [CERN-OHL-S-2.0](LICENSE).
 
-## PCB optimization (`hardware/kicad/dukaref`)
+## PCB review (`hardware/kicad/dukaref`)
 
-The current revision has been **isolation-milled, assembled and verified in basic operation (display, buttons)**.  
-Optimization PRs are welcome, but should:
-- leave the existing revision untouched as a reference (make changes in a separate branch/PR),
-- follow the milling and assembly rules (isolation clearances, annular ring, pads that can be hand-soldered and probed),
-- document ERC/DRC findings and the reasoning behind layout changes.
+Current state: isolation-milled and assembled; display and buttons checked in basic operation.  
+External contributions only as a separate branch/PR with a concrete goal:
+- ERC/DRC report and a justification for every geometry change
+- Keep manual soldering/test points and milling constraints (isolation, annular ring, drill holes)
+- Add manufacturing data (Gerber/drill/BOM) without overwriting the reference revision
