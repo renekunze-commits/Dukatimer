@@ -11,11 +11,11 @@ Status: Draft / under active development
 
 **Target hardware:** 1× ESP32-S3 on a Liesegang Rajah 5 ($15 \times 15\text{ cm}$ LED head, 256× WS2812B)
 
-**PCB basis:** 100 % pin compatibility with the v0.5 hardware layout (legacy board)
+**PCB:** Controller board in [`hardware/kicad/dukaref`](../hardware/kicad/dukaref.kicad_pro)
 
 **Power supply:** Regulated switching power supply $5\text{ V} / 20\text{ A}$ ($100\text{ W}$)
 
-**Document version:** 2.4 (Updated: event-based AS7341 dose integration \[$50\text{ ms}$\], large-format drift compensation & consolidated v0.5 pin mapping)
+**Document version:** 2.4 (Updated: event-based AS7341 dose integration \[$50\text{ ms}$\], large-format drift compensation & consolidated pin mapping)
 
 **Status:** Draft (reference design under active development)
 
@@ -29,11 +29,11 @@ The Dukatimer is a low-level, photochemically precise controller for black-and-w
 
 ### 1.1 Guiding Principles of Architecture & Operation (Anti-Overengineering)
 
-1. **Full reuse of the v0.5 PCB layout:** No cut traces, no add-on boards. All functions (including the 5-way D-pad and the probe button) use the existing terminals and connectors of the v0.5 board.
+1. **A single controller PCB:** No cut traces, no add-on boards. All functions (including the 5-way D-pad and the probe button) use the terminals and connectors of the controller PCB.
 
 2. **No mode traps on the rotary encoders:** The two rotary encoders are used exclusively for continuous parameters (Encoder 1: time / f-stop; Encoder 2: grade).
 
-3. **The 5-way D-pad as discrete command center:** Confirm, profile switching, multi-point averaging, setup and the standalone Stouffer calibration are all handled via the buttons of the former Encoders 3 and 4.
+3. **The 5-way D-pad as discrete command center:** Confirm, profile switching, multi-point averaging, setup and the standalone Stouffer calibration are all handled via the D-pad buttons.
 
 4. **Monolithic single-core/dual-core guideline:** A single ESP32-S3 controls the entire system deterministically, without multi-MCU bus wars, IPC protocols or external auxiliary controllers.
 
@@ -45,7 +45,7 @@ The Dukatimer is a low-level, photochemically precise controller for black-and-w
 
 ```
                          +-----------------------------------+
-                         |       ESP32-S3 DevKitC (v0.5 PCB) |
+                         | ESP32-S3 DevKitC (controller PCB) |
                          +----+------------+------------+----+
                               |            |            |
          I2C bus 1 (head/mix) |            | NeoPixel   |     I2C bus 0 (front/external)
@@ -75,7 +75,7 @@ The Dukatimer is a low-level, photochemically precise controller for black-and-w
 | **Light source** | $15 \times 15\text{ cm}$ WS2812B matrix (256 LEDs) | On pin 38. Signal level shifting from $3.3\text{ V} \rightarrow 5.0\text{ V}$ via 74HCT125. Mounted full-surface on a $3\text{-mm}$ aluminium plate. | 
 | **Display** | Surenoo 2004A1-VAR-IIC (20×4 characters) | On I2C bus 0 (address `0x27`). VA black negative with **red LED backlight**. Deep-black mask prevents stray light in the darkroom. | 
 | **Rotary controls** | 2× incremental rotary encoders (PEC11R) | Encoder 1 (time / f-stop) on pins 5, 4, 42. Encoder 2 (grade) on pins 6, 7, 41. | 
-| **Directional control** | 1× 5-way button cap (B3F-4055) | Placed on the pins of the former Encoders 3 & 4 (pins 15, 16, 39, 40, 47). | 
+| **Directional control** | 1× 5-way button cap (B3F-4055) | Connected to GPIO 15, 16, 39, 40, 47. | 
 | **Toggle switches** | Mechanical switches (front/lid) | Focus light (pin 14), safelight override (pin 21), room light (pin 13). | 
 | **Relay / safelight** | Solid-state relay (active-low) | Pin 12 switches the darkroom red light / room light. | 
 | **Piezo buzzer** | PWM buzzer | Pin 45 (acoustic signal / metronome). | 
@@ -94,9 +94,9 @@ The Dukatimer is a low-level, photochemically precise controller for black-and-w
 
 * **Wire cross-sections & power feed:** For currents up to $15\text{ A}$, supply leads with a cross-section of at least $1.5\text{ to }2.5\text{ mm}^2$ must be provided. The matrix is fed directly with $5\text{ V}$ and GND at at least two corners.
 
-## 3. I2C Bus Topology & Binding GPIO Table (v0.5 Legacy Board)
+## 3. I2C Bus Topology & GPIO Table
 
-The ESP32-S3 uses both hardware I2C controllers independently of each other. The mapping corresponds exactly to the existing printed circuit board of the v0.5 layout.
+The ESP32-S3 uses both hardware I2C controllers independently of each other. The mapping matches the controller PCB and [`firmware/include/pins.h`](../firmware/include/pins.h).
 
 ### 3.1 Bus Allocation
 
@@ -106,7 +106,7 @@ The ESP32-S3 uses both hardware I2C controllers independently of each other. The
 
 ### 3.2 Complete GPIO Assignment Table
 
-| GPIO | Hardware resource (v0.5) | Function in the streamlined Dukatimer | Electrical level / mode | 
+| GPIO | PCB net label | Function | Electrical level / mode | 
 | ----- | ----- | ----- | ----- | 
 | **GPIO 1** | NEXTION_RX | *Free / reserve (UART0)* | Serial monitor / debug | 
 | **GPIO 2** | NEXTION_TX | *Free / reserve (UART0)* | Serial monitor / debug | 
@@ -405,11 +405,11 @@ The chassis is the desktop enclosure with its detent bracket folded back by $180
 
    * Desolder the white SMD LED on the AS7341-V1 module.
 
-   * Mount the display, encoders, D-pad, jacks and v0.5 PCB.
+   * Mount the display, encoders, D-pad, jacks and controller PCB.
 
 2. **Milestone 2 (firmware base & hardware drivers):**
 
-   * Set up a new PlatformIO project (`Dukatimer-Core`) with the v0.5 pin mapping.
+   * Set up a new PlatformIO project (`Dukatimer-Core`) with the pin mapping from section 3.
 
    * Drivers for hardware PCNT (Encoders 1 & 2), D-pad debouncing and switches.
 
