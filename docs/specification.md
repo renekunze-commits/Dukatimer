@@ -1,5 +1,10 @@
 # Technical Specification: Dukatimer (Consolidated Version 2.4)
 
+Status: Draft / under active development
+
+> **Status: Work in progress**  
+> This project is still under active development. Specifications, firmware modules, test suites and hardware revisions (`dukaref`) may change and are not yet approved as a final release.
+
 ## Monolithic Multigrade & Split-Grade Controller for the Large-Format Darkroom
 
 **Project:** Dukatimer (Open Source Hardware & Firmware)
@@ -12,7 +17,7 @@
 
 **Document version:** 2.4 (Updated: event-based AS7341 dose integration \[$50\text{ ms}$\], large-format drift compensation & consolidated v0.5 pin mapping)
 
-**Status:** Reference design
+**Status:** Draft (reference design under active development)
 
 ## 1. System Overview & Guiding Philosophy
 

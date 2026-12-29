@@ -1,10 +1,15 @@
 # Dukatimer
 
+Status: Draft / under active development
+
+> **Status: Work in progress**  
+> This project is still under active development. Specifications, firmware modules, test suites and hardware revisions (`dukaref`) may change and are not yet approved as a final release.
+
 **Open-source split-grade / multigrade exposure controller for black-and-white darkroom enlargers.**
 
 Dukatimer is a standalone ESP32-S3 controller for a 15 x 15 cm WS2812B LED head in a black-and-white enlarger. It combines f-stop timing, easel-probe measurements for exposure and paper grade, and closed-loop light-dose control.
 
-> Status: **beta firmware** (`0.1.0-beta.1`). The hardware is a reference design, not a finished product.
+Current versions: beta firmware (`0.1.0-beta.1`); the hardware is a reference design, not a finished product.
 
 ## Features
 
