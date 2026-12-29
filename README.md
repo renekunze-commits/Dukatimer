@@ -52,6 +52,22 @@ See the [technical specification](docs/specification.md) for hardware and firmwa
 
 The hardware design has not been safety-certified. Mains wiring should be handled by a qualified electrician.
 
+## Open ideas, removals & optimizations
+
+This project thrives on criticism and counter-proposals, explicitly including places where things should be **simplified or removed**.
+
+### What we are looking for
+- **Hardware & efficiency:** A multi-layer THT redesign for PCB manufacturers (Gerber/drill/BOM), a smaller board area, simpler and less error-prone button wiring (e.g. connector or sub-board concepts), and a critical review of which assemblies could be dropped.
+- **Workflow & ergonomics:** Shorter paths in everyday darkroom use, fewer states/modes, clearer feedback, and methodical improvements to the calibration workflow (no third-party paper data sets as "ready-made profiles").
+- **Software & implementation:** Leaner modules, less redundancy, better I2C/timing efficiency, and pragmatic alternatives to existing implementations.
+- **Deliberate omission (kill your darlings):** Suggestions for features, menus, displays or parameters that are unnecessary in real-world use.
+
+### Deliberate constraints (not a refactoring goal right now)
+- **Reference revision `dukaref`:** Leave the single-layer, isolation-milled prototype untouched as the reference; put redesigns in a separate branch/PR or subfolder.
+- **Blocking measurement flash ([`flashChannel()`](firmware/src/ExposureEngine.cpp)):** Intentionally lets no other logic interfere during the split flash.
+- **Serial input in `STATE_BURN_WAIT`:** Intentionally discards non-confirming commands without changing menus.
+- **Low-priority maintenance:** Interlock unification, NVS edge cases and additional native tests are not a priority at the moment.
+
 ## License
 
 This repository uses a different license for each part. Each directory contains its own license text; the root [`LICENSE`](LICENSE) summarizes the mapping.
