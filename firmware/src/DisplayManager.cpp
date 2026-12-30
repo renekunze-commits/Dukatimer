@@ -85,6 +85,19 @@ void DisplayManager::forceRefresh() {
     m_curValid = false;
 }
 
+void DisplayManager::renderExposureNow(GradeIndex grade, const ExposureProgress &progress, bool sensorOk,
+                                       uint32_t doseBlue, uint32_t doseGreen, bool burn) {
+    if (!m_present) {
+        return;
+    }
+    m_bootActive = false;
+    clearFrame();
+    composeExpose(grade, progress, sensorOk, doseBlue, doseGreen, burn);
+    // Covers the worst case: 80 characters and a cursor command for each.
+    flush(UINT8_MAX);
+    m_lastTickMs = millis();
+}
+
 void DisplayManager::setZoneMarkers(int8_t shadowZone, int8_t midtoneZone, int8_t highlightZone) {
     const auto norm = [](int8_t z) -> int8_t {
         return (z >= 0 && z < static_cast<int8_t>(kZones)) ? z : static_cast<int8_t>(-1);

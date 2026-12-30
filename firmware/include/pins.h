@@ -23,16 +23,18 @@ constexpr uint8_t PIN_ENC_GRADE_B   = 7;   ///< Encoder 2, Phase B
 
 // ---------------------------------------------------------------------------
 // Front panel: 3x3 keypad and separate start button
+// Matches the wired keypad verified with the 'i' monitor, not the schematic
+// labels for LEFT/RIGHT/OK/FSTOP/CLEAR/BACK/ZERO.
 // ---------------------------------------------------------------------------
 constexpr uint8_t PIN_DPAD_UP       = 43;  ///< BTN_UP
 constexpr uint8_t PIN_DPAD_DOWN     = 44;  ///< BTN_DOWN
-constexpr uint8_t PIN_DPAD_LEFT     = 1;   ///< BTN_LEFT
-constexpr uint8_t PIN_DPAD_RIGHT    = 2;   ///< BTN_RIGHT
-constexpr uint8_t PIN_DPAD_OK       = 42;  ///< BTN_OK, center
-constexpr uint8_t PIN_BTN_FSTOP     = 39;  ///< dedicated F-stop button
-constexpr uint8_t PIN_BTN_CLEAR     = 40;  ///< dedicated Clear button
-constexpr uint8_t PIN_BTN_BACK      = 41;  ///< dedicated Back button
-constexpr uint8_t PIN_BTN_ZERO_EV   = 38;  ///< dedicated offset zero button
+constexpr uint8_t PIN_DPAD_LEFT     = 2;   ///< BTN_LEFT
+constexpr uint8_t PIN_DPAD_RIGHT    = 1;   ///< BTN_RIGHT
+constexpr uint8_t PIN_DPAD_OK       = 41;  ///< BTN_OK, center
+constexpr uint8_t PIN_BTN_FSTOP     = 38;  ///< dedicated F-stop button
+constexpr uint8_t PIN_BTN_CLEAR     = 42;  ///< dedicated Clear button
+constexpr uint8_t PIN_BTN_BACK      = 39;  ///< dedicated Back button
+constexpr uint8_t PIN_BTN_ZERO_EV   = 40;  ///< dedicated offset zero button
 constexpr uint8_t PIN_BTN_START     = 48;  ///< separate front start
 
 // ---------------------------------------------------------------------------

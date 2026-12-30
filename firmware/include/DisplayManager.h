@@ -8,6 +8,7 @@
  * - Rate limiter via millis() (cfg::LCD_UPDATE_MS, during EXPOSE cfg::LCD_UPDATE_EXPOSE_MS) and
  *   operation budget per tick (cfg::LCD_OPS_PER_UPDATE[_EXPOSE]): a tick blocks only a few ms,
  *   remaining changes are caught up round-robin in the following ticks.
+ * - On exposure start or resume, renderExposureNow() draws the full screen before light-on.
  * - The boot screen is shown for cfg::LCD_BOOT_SCREEN_MS without blocking.
  * - No heap allocation, no delay() calls in update(). Only init() blocks once
  *   (the library waits approx. 1.1 s for the LCD reset).
@@ -37,6 +38,10 @@ public:
 
     /// Forces a complete redraw (all characters are treated as changed).
     void forceRefresh();
+
+    /// Draws the exposure screen in one pass before light-on; later updates are rate-limited.
+    void renderExposureNow(GradeIndex grade, const ExposureProgress &progress, bool sensorOk,
+                           uint32_t doseBlue, uint32_t doseGreen, bool burn);
 
     /// Markers [S]/[M]/[L] on the zone scale (zone 0..9 = 0..IX); negative = no marker.
     /// If several markers share the same zone, the more important one wins (priority L > M > S).

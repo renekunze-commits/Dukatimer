@@ -28,6 +28,8 @@
 class ExposureEngine {
 public:
     using FlashInterlock = bool (*)(SystemState state);
+    /// Called after the start checks, before light-on and timing, on start, burn or resume.
+    using LightStartHook = void (*)(SystemState next, GradeIndex grade, const ExposureProgress &progress);
 
     ExposureEngine();
 
@@ -99,6 +101,7 @@ public:
 
     /// Checks the switches during a measurement flash; without a callback the flash is refused.
     void setFlashInterlock(FlashInterlock interlock) { m_flashInterlock = interlock; }
+    void setLightStartHook(LightStartHook hook) { m_lightStartHook = hook; }
     /// Sequential LED split measurement: matrix set to pure green (0,255,0), then pure blue (0,0,255);
     /// the probe is read for each color.
     ///  - STATE_ENLARGER_FOCUS: flash duration cfg::SPLIT_FLASH_MS, then back to focus white
@@ -183,6 +186,7 @@ private:
     Adafruit_NeoPixel m_pixels;
     Adafruit_AS7341   m_sensor;
     FlashInterlock m_flashInterlock = nullptr;
+    LightStartHook m_lightStartHook = nullptr;
 
     SystemState m_state       = STATE_IDLE;
     bool        m_sensorOk    = false;

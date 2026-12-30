@@ -45,6 +45,8 @@ void DisplayManager::update(SystemState, const ExposureParams &, const PaperProf
     UNEXPECTED_CALL();
 }
 
+void DisplayManager::renderExposureNow(GradeIndex, const ExposureProgress &, bool, uint32_t, uint32_t, bool) {}
+
 bool CalibrationManager::init(ExposureEngine &, Densitometer &, DisplayManager &) {
     UNEXPECTED_CALL();
     return false;

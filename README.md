@@ -18,7 +18,7 @@ Current versions: beta firmware (`0.1.0-beta.1`); the hardware is a reference de
 - **Easel probe** (TSL2591, auto-gain) with sequential green/blue measurement flash for shadow / midtone / highlight readings
 - **Paper calibration without a PC** using a 21-step Stouffer step wedge; profiles stored in NVS
 - Burn-in workflow after the main exposure, focus light, safe-red preview, room-light (safelight) relay control, buzzer metronome
-- Two rotary encoders (time / grade) and a 5-way D-pad; red-backlit LCD suitable for darkroom use
+- Two rotary encoders (time / grade), a 3×3 keypad and a separate Start button; red-backlit LCD for darkroom use
 
 ## Repository layout
 
@@ -46,7 +46,7 @@ Key parameters (I2C addresses, timings, sensor settings) are in [`firmware/inclu
 
 Open [`dukaref.kicad_pro`](hardware/kicad/dukaref.kicad_pro) in KiCad 10. PDF previews: [schematic](hardware/schematic.pdf), [PCB copper and outline](hardware/pcb-layout.pdf). Use the KiCad files as the source for the PCB design; the [SKiDL files](hardware/skidl) are earlier references.
 
-The current PCB revision is isolation-milled and assembled; display and buttons are checked in basic operation. See [`hardware/README.md`](hardware/README.md#pcb-review-hardwarekicaddukaref) for the review status and contribution rules.
+The isolation-milled prototype is assembled and undergoing bring-up. The display, front buttons, encoders, head switch and AS7341 detection have been checked. The easel probe, LED matrix and lab validation are still pending. See the [bring-up report](hardware/README.md#prototype-bring-up) for details.
 
 See the [technical specification](docs/specification.md) for hardware and firmware design details. The specification and concept documents describe design intent; check the KiCad files and firmware for the implemented design.
 

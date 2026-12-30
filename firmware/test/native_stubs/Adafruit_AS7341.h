@@ -6,6 +6,8 @@
 constexpr uint8_t AS7341_GAIN_16X = 0;
 constexpr uint8_t AS7341_CHANNEL_480nm_F3 = 2;
 constexpr uint8_t AS7341_CHANNEL_515nm_F4 = 3;
+constexpr uint8_t AS7341_CHIP_ID = 0x09;
+constexpr uint8_t AS7341_WHOAMI = 0x92;
 
 class Adafruit_AS7341 {
 public:

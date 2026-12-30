@@ -15,7 +15,12 @@ inline uint16_t probeInfrared = 500;
 
 class TwoWire {
 public:
-    void begin(uint8_t, uint8_t, uint32_t) {}
+    bool begin(uint8_t, uint8_t, uint32_t clock) { return setClock(clock); }
+    uint32_t getClock() const { return m_clock; }
+    bool setClock(uint32_t clock) {
+        m_clock = clock;
+        return true;
+    }
     void setTimeOut(uint16_t) {}
 
     void beginTransmission(uint8_t address) {
@@ -65,6 +70,7 @@ public:
     int read() { return m_readBuffer[m_readPosition++]; }
 
 private:
+    uint32_t m_clock = 0;
     uint8_t m_address = 0;
     uint8_t m_register = 0;
     uint8_t m_written = 0;

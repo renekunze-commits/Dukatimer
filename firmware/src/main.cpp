@@ -151,8 +151,12 @@ void initOutputs() {
 }
 
 void initI2C() {
-    Wire.begin(PIN_I2C0_SDA, PIN_I2C0_SCL, cfg::I2C0_FREQ_HZ);    // Bus 0: Display + TSL2591
-    Wire1.begin(PIN_I2C1_SDA, PIN_I2C1_SCL, cfg::I2C1_FREQ_HZ);   // Bus 1: AS7341
+    if (!Wire.begin(PIN_I2C0_SDA, PIN_I2C0_SCL, cfg::I2C0_FREQ_HZ)) {
+        Serial.println(F("[WARN] I2C0 (Display/TSL2591) konnte nicht gestartet werden"));
+    }
+    if (!Wire1.begin(PIN_I2C1_SDA, PIN_I2C1_SCL, cfg::I2C1_FREQ_HZ)) {
+        Serial.println(F("[WARN] I2C1 (AS7341) konnte nicht gestartet werden"));
+    }
 }
 
 void printBanner() {
@@ -165,7 +169,7 @@ void printBanner() {
                   fstopStepLabel(g_params.stepSize));
     Serial.println(F("Serial: f/c/r=Schalter 1 Fokus/Mitte/Rot  l=Raumschalter Mitte/Weiss/Rot  "
                      "s=Start/Pause/Weiter  a=Abbruch  +/-=F-Stop  e=Schrittweite  z=Offset 0  "
-                     ">/<=Grade  b=OK bei BURN?  p=Messung  P=Messmodus  i=IO-Diagnose  ?=Status"));
+                     ">/<=Grade  b=OK bei BURN?  p=Messung  P=Messmodus  i=IO-Diagnose  I=AS7341-Diagnose  ?=Status"));
 }
 
 // ---------------------------------------------------------------------------
@@ -215,6 +219,11 @@ bool splitFlashInterlock(SystemState state) {
         g_headArmed = false;
     }
     return safe;
+}
+
+void renderExposureStart(SystemState next, GradeIndex grade, const ExposureProgress &progress) {
+    g_display.renderExposureNow(grade, progress, g_engine.isSensorAvailable(), g_engine.getDoseBlue(),
+                                g_engine.getDoseGreen(), next == STATE_BURN);
 }
 
 void applyRoomSwitch() {
@@ -1085,6 +1094,65 @@ void printStatus() {
     printSlots();
 }
 
+void printAS7341Bus(TwoWire &wire, uint8_t bus, uint8_t sda, uint8_t scl) {
+    const uint32_t clock = wire.getClock();
+    Serial.printf("[I2C%u] %lu Hz, SDA GPIO%u=%s, SCL GPIO%u=%s: ", bus,
+                  static_cast<unsigned long>(clock), sda, pinLevel(sda), scl, pinLevel(scl));
+    if (clock == 0) {
+        Serial.println(F("Bus nicht gestartet"));
+        return;
+    }
+
+    constexpr uint8_t addr = cfg::I2C_ADDR_AS7341;
+    wire.beginTransmission(addr);
+    const uint8_t status = wire.endTransmission();
+    if (status != 0) {
+        Serial.printf("0x%02X antwortet nicht (Wire-Fehler %u)\n", addr, status);
+        return;
+    }
+
+    wire.beginTransmission(addr);
+    if (wire.write(AS7341_WHOAMI) != 1) {
+        wire.endTransmission();
+        Serial.printf("0x%02X ACK, WHOAMI konnte nicht angefordert werden\n", addr);
+        return;
+    }
+    if (wire.endTransmission(false) != 0 ||
+        wire.requestFrom(static_cast<uint16_t>(addr), size_t{1}, true) != 1) {
+        Serial.printf("0x%02X ACK, WHOAMI nicht lesbar\n", addr);
+        return;
+    }
+    const int id = wire.read();
+    if (id < 0) {
+        Serial.printf("0x%02X ACK, WHOAMI fehlt\n", addr);
+        return;
+    }
+    Serial.printf("0x%02X ACK, WHOAMI 0x%02X (%s)\n", addr, static_cast<unsigned>(id),
+                  (id >> 2) == AS7341_CHIP_ID ? "AS7341" : "kein AS7341");
+}
+
+void printAS7341Diagnostics() {
+    if (g_engine.getState() != STATE_IDLE) {
+        Serial.println(F("[I2C] AS7341-Diagnose nur im Leerlauf (IDLE)"));
+        return;
+    }
+    printAS7341Bus(Wire, 0, PIN_I2C0_SDA, PIN_I2C0_SCL);
+    printAS7341Bus(Wire1, 1, PIN_I2C1_SDA, PIN_I2C1_SCL);
+
+    constexpr uint32_t slowClock = 100000;
+    if (cfg::I2C1_FREQ_HZ == slowClock || Wire1.getClock() == 0) {
+        return;
+    }
+    if (!Wire1.setClock(slowClock)) {
+        Serial.println(F("[WARN] I2C1: Diagnose mit 100 kHz nicht moeglich"));
+        return;
+    }
+    printAS7341Bus(Wire1, 1, PIN_I2C1_SDA, PIN_I2C1_SCL);
+    if (!Wire1.setClock(cfg::I2C1_FREQ_HZ)) {
+        Serial.println(F("[WARN] I2C1: Normalen Bustakt nicht wiederhergestellt"));
+    }
+}
+
 void handleSerial() {
     while (Serial.available() > 0) {
         const char c = static_cast<char>(Serial.read());
@@ -1112,6 +1180,7 @@ void handleSerial() {
             case 'p': triggerMeasurement();  break;
             case 'P': setMeasureMode(!g_measureMode); break;
             case 'i': toggleIoMonitor();     break;
+            case 'I': printAS7341Diagnostics(); break;
             default: break;  // ignore CR/LF and unknown characters
         }
     }
@@ -1154,6 +1223,7 @@ void setup() {
         Serial.println(F("[FAULT] ExposureEngine-Initialisierung fehlgeschlagen"));
     }
     g_engine.setFlashInterlock(splitFlashInterlock);
+    g_engine.setLightStartHook(renderExposureStart);
     g_cal.init(g_engine, g_densito, g_display);  // load NVS profile (fallback: default profile); before the banner
     printBanner();
     const bool probeOk = g_densito.begin(Wire);  // missing probe: warning, no hang

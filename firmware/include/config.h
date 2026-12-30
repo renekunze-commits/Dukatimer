@@ -35,12 +35,12 @@ static_assert((sizeof(FIRMWARE_VERSION) - 1) + (sizeof("FW: ") - 1) <= LCD_COLS,
               "Firmwareversion passt nicht in die LCD-Systeminfo");
 /// Minimum interval between I2C updates (rate limiter, millis()-based).
 constexpr uint32_t LCD_UPDATE_MS         = 50;
-constexpr uint32_t LCD_UPDATE_EXPOSE_MS  = 100;  ///< less frequent during EXPOSE (less bus load)
+constexpr uint32_t LCD_UPDATE_EXPOSE_MS  = 200;  ///< less frequent during EXPOSE (less bus load)
 /// Max. LCD operations (setCursor/char) per update; ~1.3 ms per operation on the 100 kHz bus.
 /// Keep small during EXPOSE so the time until ExposureEngine::update() is called stays short.
-constexpr uint8_t  LCD_OPS_PER_UPDATE        = 16;
-constexpr uint8_t  LCD_OPS_PER_UPDATE_EXPOSE = 4;
-constexpr uint32_t LCD_BOOT_SCREEN_MS        = 1500;
+constexpr uint8_t  LCD_OPS_PER_UPDATE        = 32;
+constexpr uint8_t  LCD_OPS_PER_UPDATE_EXPOSE = 6;
+constexpr uint32_t LCD_BOOT_SCREEN_MS        = 2000;
 
 // ---------------------------------------------------------------------------
 // LED matrix
@@ -208,7 +208,7 @@ constexpr uint32_t HEARTBEAT_MS       = 100;     ///< heartbeat interval in loop
 /// Quadrature ticks per mechanical detent (EC11 type: 4). Allowed: 1, 2 or 4.
 constexpr uint8_t  ENC_TICKS_PER_DETENT = 4;
 /// Reverse direction if A/B are swapped due to wiring.
-constexpr bool     ENC_TIME_INVERT    = false;
-constexpr bool     ENC_GRADE_INVERT   = false;
+constexpr bool     ENC_TIME_INVERT    = true;
+constexpr bool     ENC_GRADE_INVERT   = true;
 
 }  // namespace cfg

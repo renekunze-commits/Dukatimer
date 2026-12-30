@@ -826,6 +826,7 @@ void test_invalid_contrast_warns_after_profile_switch() {
 void test_invalid_contrast_warns_when_leaving_focus_for_red() {
     addShadowAndHighlight(g_densito, 5.0f, 7.0f);
     g_params.grade = GRADE_1_5;
+    advance(cfg::LCD_BOOT_SCREEN_MS + 1);
     fake::pins[PIN_SW_FOCUS] = LOW;
     advance(cfg::DEBOUNCE_MS + 1);
     TEST_ASSERT_EQUAL(STATE_ENLARGER_FOCUS, g_engine.getState());
@@ -834,7 +835,6 @@ void test_invalid_contrast_warns_when_leaving_focus_for_red() {
     fake::pins[PIN_SW_SAFELIGHT] = LOW;
     advance(cfg::DEBOUNCE_MS + 1);
     TEST_ASSERT_EQUAL(STATE_ENLARGER_SAFE_RED, g_engine.getState());
-    advance(cfg::LCD_BOOT_SCREEN_MS + 1);
     flushDisplay();
     TEST_ASSERT_EQUAL(GRADE_1_5, g_params.grade);
     TEST_ASSERT_TRUE(lcdLineContains(1, "S/L VERTAUSCHT?"));
@@ -865,6 +865,34 @@ void test_single_measurement_does_not_show_contrast_warning() {
     flushDisplay();
     TEST_ASSERT_EQUAL(GRADE_1_5, g_params.grade);
     TEST_ASSERT_FALSE(lcdLineContains(2, "S/L VERTAUSCHT?"));
+}
+
+void assertCompleteExposureScreen() {
+    TEST_ASSERT_TRUE(lcdLineContains(0, "** BELICHTUNG **"));
+    TEST_ASSERT_TRUE(lcdLineContains(1, "G:2.0"));
+    TEST_ASSERT_TRUE(lcdLineContains(1, "10.0s"));
+    TEST_ASSERT_TRUE(lcdLineContains(2, "Rest:"));
+    TEST_ASSERT_TRUE(lcdLineContains(3, "F3:"));
+}
+
+void test_exposure_screen_is_complete_when_light_starts() {
+    advance(cfg::LCD_BOOT_SCREEN_MS + 1);
+    flushDisplay();
+    click(PIN_BTN_START);
+    TEST_ASSERT_EQUAL(STATE_EXPOSE, g_engine.getState());
+    assertCompleteExposureScreen();
+}
+
+void test_exposure_screen_is_complete_when_resuming() {
+    advance(cfg::LCD_BOOT_SCREEN_MS + 1);
+    click(PIN_BTN_START);
+    click(PIN_BTN_START);
+    TEST_ASSERT_EQUAL(STATE_PAUSED, g_engine.getState());
+    flushDisplay();
+    TEST_ASSERT_TRUE(lcdLineContains(0, "** PAUSIERT **"));
+    click(PIN_BTN_START);
+    TEST_ASSERT_EQUAL(STATE_EXPOSE, g_engine.getState());
+    assertCompleteExposureScreen();
 }
 
 int main() {
@@ -913,5 +941,7 @@ int main() {
     RUN_TEST(test_invalid_contrast_warns_when_leaving_focus_for_red);
     RUN_TEST(test_invalid_contrast_warns_when_leaving_focus_for_idle);
     RUN_TEST(test_single_measurement_does_not_show_contrast_warning);
+    RUN_TEST(test_exposure_screen_is_complete_when_light_starts);
+    RUN_TEST(test_exposure_screen_is_complete_when_resuming);
     return UNITY_END();
 }

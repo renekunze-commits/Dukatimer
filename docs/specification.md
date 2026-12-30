@@ -109,10 +109,12 @@ The ESP32-S3 uses both hardware I2C controllers independently of each other. The
 
 All buttons and switches switch to GND and use the internal pull-up (`INPUT_PULLUP`).
 
+The assignments below match the [wired prototype](../hardware/README.md#prototype-bring-up). Seven front button labels differ from the reference schematic: LEFT, RIGHT, OK, FSTOP, CLEAR, BACK and ZERO.
+
 | GPIO | Firmware constant | Function | Mode | 
 | ----- | ----- | ----- | ----- | 
-| **GPIO 1** | `PIN_DPAD_LEFT` | Keypad **left** | Input | 
-| **GPIO 2** | `PIN_DPAD_RIGHT` | Keypad **right** | Input | 
+| **GPIO 1** | `PIN_DPAD_RIGHT` | Keypad **right** | Input |
+| **GPIO 2** | `PIN_DPAD_LEFT` | Keypad **left** | Input |
 | **GPIO 4** | `PIN_ENC_TIME_A` | Encoder 1 phase A (time / f-stop) | Input, change interrupt | 
 | **GPIO 5** | `PIN_ENC_TIME_B` | Encoder 1 phase B (time / f-stop) | Input, change interrupt | 
 | **GPIO 6** | `PIN_ENC_GRADE_A` | Encoder 2 phase A (grade) | Input, change interrupt | 
@@ -129,11 +131,11 @@ All buttons and switches switch to GND and use the internal pull-up (`INPUT_PULL
 | **GPIO 17** | `PIN_I2C1_SDA` | I2C bus 1 SDA (AS7341) | Open drain, 3.3 V | 
 | **GPIO 18** | `PIN_I2C1_SCL` | I2C bus 1 SCL (AS7341) | Open drain, 3.3 V | 
 | **GPIO 21** | `PIN_BUZZER` | Piezo buzzer (signal / metronome) | Output, LEDC PWM | 
-| **GPIO 38** | `PIN_BTN_ZERO_EV` | Dedicated offset-zero key | Input | 
-| **GPIO 39** | `PIN_BTN_FSTOP` | Dedicated F-stop key | Input | 
-| **GPIO 40** | `PIN_BTN_CLEAR` | Dedicated Clear key | Input | 
-| **GPIO 41** | `PIN_BTN_BACK` | Dedicated Back key | Input | 
-| **GPIO 42** | `PIN_DPAD_OK` | Keypad **OK** (center) | Input | 
+| **GPIO 38** | `PIN_BTN_FSTOP` | Dedicated F-stop key | Input |
+| **GPIO 39** | `PIN_BTN_BACK` | Dedicated Back key | Input |
+| **GPIO 40** | `PIN_BTN_ZERO_EV` | Dedicated offset-zero key | Input |
+| **GPIO 41** | `PIN_DPAD_OK` | Keypad **OK** (center) | Input |
+| **GPIO 42** | `PIN_BTN_CLEAR` | Dedicated Clear key | Input |
 | **GPIO 43** | `PIN_DPAD_UP` | Keypad **up** (shares UART0 TX) | Input | 
 | **GPIO 44** | `PIN_DPAD_DOWN` | Keypad **down** (shares UART0 RX) | Input | 
 | **GPIO 47** | `PIN_NEOPIXEL` | WS2812B data line (via 74AHCT125) | Output, 3.3 V $\rightarrow$ 5 V | 
@@ -155,9 +157,9 @@ In addition to the classic two-point measurement, the system supports precise **
 
 2. Measure further points $\rightarrow$ `M2`, `M3` etc. are stored (up to 5 points each for highlights and shadows).
 
-3. **D-pad left/right (GPIO 1/2):** Step through the individual readings on the display. Outliers can be discarded with **D-pad down (GPIO 44, delete)**.
+3. **D-pad left/right (GPIO 2/1):** Select the measurement slot. A short press of **CLEAR (GPIO 42)** deletes the last reading in the active slot.
 
-4. **D-pad center (GPIO 42, OK):** Immediately calculates the geometric mean:
+4. **D-pad center (GPIO 41, OK):** Immediately calculates the geometric mean:
    
 
    $$
@@ -202,7 +204,7 @@ $$
 
 * **Encoder 1 (time, GPIO 4/5):** Shifts $[S]$ and $[L]$ synchronously to the left/right.
 
-* **F-stop key (GPIO 39), short press:** Cycles the step size (the firmware offers 1, 1/2, 1/3, 1/6 and 1/12 EV; default 1/6). Long press toggles between f-stop and seconds mode.
+* **F-stop key (GPIO 38), short press:** Cycles the step size (1/6, 1/3 and 1 EV; default 1/6). Long press toggles between f-stop and seconds mode.
 
 * **Encoder 2 (grade, GPIO 6/7):** Expands or compresses the distance between $[S]$ and $[L]$.
 
@@ -294,11 +296,11 @@ Each wedge step corresponds to $\Delta D = 0.15 \approx 0.5\text{ EV}$. Three te
 
 3. **D-pad up/down (GPIO 43/44):** Increment/decrement the step number read from the dried step wedge ($1 \dots 21$).
 
-4. **D-pad right (GPIO 2):** Switch to `S-Schwarz: 07` (black step: 07).
+4. **D-pad right (GPIO 1):** Switch to `S-Schwarz: 07` (black step: 07).
 
 5. **D-pad up/down:** Set the black step.
 
-6. **D-pad center (GPIO 42, OK):** The controller calculates:
+6. **D-pad center (GPIO 41, OK):** The controller calculates:
    
 
    $$

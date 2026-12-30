@@ -257,6 +257,11 @@ void ExposureEngine::beginExposure(uint32_t durationMs, GradeIndex grade,
         Serial.println(F("[WARN] Keine wirksame Kanal-PWM - Closed-Loop nicht verfuegbar"));
     }
 
+    if (m_lightStartHook) {
+        const ExposureProgress progress{0, durationMs, 0.0f, false};
+        m_lightStartHook(burn ? STATE_BURN : STATE_EXPOSE, grade, progress);
+    }
+
     // Exposure timing starts right before light-on (show() latency is symmetric)
     setRoomSafelight(false);
     m_segStartMs = millis();
@@ -396,6 +401,13 @@ void ExposureEngine::resume() {
         playErrorTone();
         Serial.println(F("[ENGINE] Resume GESPERRT: Raumschalter WEISS"));
         return;
+    }
+    if (m_lightStartHook) {
+        const uint32_t remaining = m_targetMs > m_accumMs ? m_targetMs - m_accumMs : 0;
+        const ExposureProgress progress{
+            m_accumMs, remaining,
+            m_targetMs ? static_cast<float>(m_accumMs) / static_cast<float>(m_targetMs) : 0.0f, false};
+        m_lightStartHook(m_runningBurn ? STATE_BURN : STATE_EXPOSE, m_grade, progress);
     }
     setRoomSafelight(false);
     m_segStartMs = millis();
