@@ -46,7 +46,7 @@ Key parameters (I2C addresses, timings, sensor settings) are in [`firmware/inclu
 
 Open [`dukaref.kicad_pro`](hardware/kicad/dukaref.kicad_pro) in KiCad 10. PDF previews: [schematic](hardware/schematic.pdf), [PCB copper and outline](hardware/pcb-layout.pdf). Use the KiCad files as the source for the PCB design; the [SKiDL files](hardware/skidl) are earlier references.
 
-The isolation-milled prototype is assembled and undergoing bring-up. The display, front buttons, encoders, head switch and AS7341 detection have been checked. The easel probe, LED matrix and lab validation are still pending. See the [bring-up report](hardware/README.md#prototype-bring-up) for details.
+The isolation-milled prototype is assembled and undergoing bring-up. The display, front buttons, encoders, head switch, AS7341, LED matrix, head reference and focus light have been checked. The easel probe, room-light relay and lab validation are still pending. See the [bring-up report](hardware/README.md#prototype-bring-up) for details.
 
 See the [technical specification](docs/specification.md) for hardware and firmware design details. The specification and concept documents describe design intent; check the KiCad files and firmware for the implemented design.
 
